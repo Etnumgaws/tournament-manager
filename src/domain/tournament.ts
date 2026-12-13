@@ -77,17 +77,51 @@ function shufflePlayers(array: Player[]): void {
 
 function verifyBracket(matches: Match[]) {
 
-    //invariant #1: all matches with a non null nextMatchId have to refer to a valid match (id)
     for (const match of matches) {
+        //invariant #1: all matches with a non null nextMatchId have to refer to a valid match (id)
         if (match.nextMatchId !== null) {
-            if (!matches.some((matchToCheck) => matchToCheck.id === match.nextMatchId))
+            const nextMatch: Match = matches.find((matchToCheck) => matchToCheck.id === match.nextMatchId)!;
+            if (nextMatch === null)
             {
-                console.log("bad bracket\n");
+                console.log("bad bracket, invariant 1 not met\n");
+                return;
+            }
+            //invariant #4: nextMatch round must be match round + 1
+            if (nextMatch.round !== match.round + 1) {
+                console.log("bad bracket, invariant 4 not met\n");
+                return;
+            }
+
+            //invariant #5: no slot can have two precedessor matches
+            const predecessorMatches: Match[] = matches.filter((matchToCheck) => 
+                matchToCheck.nextMatchId === match.nextMatchId && matchToCheck.nextMatchPosition === match.nextMatchPosition);
+            if (predecessorMatches.length > 1) {
+                console.log("bad bracket, invariant 5 not met\n");
+                return;
+            }
+        } else {
+            //invariant #2: if nextMatchId is null, nextMatchPosition must also be null
+            if (match.nextMatchPosition !== null) {
+                console.log("bad bracket, invariant 2 not met\n");
                 return;
             }
         }
-        
+
+        //invariant #2: 
+        if (match.nextMatchPosition === null) {
+            if (match.nextMatchId !== null) {
+                console.log("bad bracket, invariant 2 not met\n");
+                return;
+            }
+        }
+
+        //invariant #3: no matches with the same id
+        if(matches.filter((matchToCheck) => match !== matchToCheck).some((matchToCheck) => match.id === matchToCheck.id)) {
+            console.log("bad bracket, invariant 3 not met\n");
+            return;
+        }
     }
+
 
     console.log("good bracket\n");
 }
