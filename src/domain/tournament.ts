@@ -1,19 +1,24 @@
-import { type Match, type Player } from "./types.ts"
+import { type Match, type Player, type Tournament } from "./types.ts"
 
 
 type PlayerNum = 4 | 8;
 
-//populates all matches
-//TODO: temporary
-export function generateTournament(players: Player[], playerNum: PlayerNum) {
+//populates all matches and creates tournament object
+export function generateTournament(name: string, players: Player[], playerNum: PlayerNum): Tournament {
+
+    if (players.length !== playerNum) {
+        throw new Error("bad player array, length different from player num specified");
+    }
 
     let i = playerNum - 1;
-    shufflePlayers(players);
+    players = shufflePlayers(players);
     const matches = generateBracket(playerNum);
     for (const match of matches.filter((match) => match.round === 1)) {
         match.player1 = players[i--]!;
         match.player2 = players[i--]!;
     }
+    const tournament: Tournament = {name, matches, players};
+    return tournament;
 }
 
 //generates all empty matches
@@ -67,21 +72,29 @@ function generateMatches(nextMatch: Match, id: number, matches: Match[]): number
 // Durstenfeld Shuffle implementation
 // Posted by Laurens Holst, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-12-11, License - CC BY-SA 4.0
-function shufflePlayers(array: Player[]): void {
-    for (let i = array.length - 1; i > 0; i--) {
+function shufflePlayers(array: Player[]): Player[] {
+    const returnArr = [...array];
+    for (let i = returnArr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j]!, array[i]!];
+        [returnArr[i], returnArr[j]] = [returnArr[j]!, returnArr[i]!];
     }
+    return returnArr;
 }
 
 
 function verifyBracket(matches: Match[]) {
 
     for (const match of matches) {
+
+        //invariant #2: if nextMatchId is null, nextMatchPosition must also be null
+        if (!((match.nextMatchId === null) === (match.nextMatchPosition === null))) {
+            console.log("bad bracket, invariant 2 not met\n");
+            return;
+        }
         //invariant #1: all matches with a non null nextMatchId have to refer to a valid match (id)
         if (match.nextMatchId !== null) {
-            const nextMatch: Match = matches.find((matchToCheck) => matchToCheck.id === match.nextMatchId)!;
-            if (nextMatch === null)
+            const nextMatch: Match | undefined = matches.find((matchToCheck) => matchToCheck.id === match.nextMatchId);
+            if (nextMatch === undefined)
             {
                 console.log("bad bracket, invariant 1 not met\n");
                 return;
@@ -99,18 +112,12 @@ function verifyBracket(matches: Match[]) {
                 console.log("bad bracket, invariant 5 not met\n");
                 return;
             }
-        } else {
-            //invariant #2: if nextMatchId is null, nextMatchPosition must also be null
-            if (match.nextMatchPosition !== null) {
-                console.log("bad bracket, invariant 2 not met\n");
-                return;
-            }
         }
 
-        //invariant #2: 
-        if (match.nextMatchPosition === null) {
-            if (match.nextMatchId !== null) {
-                console.log("bad bracket, invariant 2 not met\n");
+        //invariant #6: all non round 1 matches must have 2 predecessors
+        if (match.round !== 1) {
+            if (matches.filter((matchToCheck) => matchToCheck.nextMatchId === match.id).length !== 2) {
+                console.log("bad bracket, invariant 6 not met\n");
                 return;
             }
         }
@@ -126,11 +133,15 @@ function verifyBracket(matches: Match[]) {
     console.log("good bracket\n");
 }
 
-//test
-const matches4 = generateBracket(4);
-console.log(matches4);
-console.log("\n\n\n\n\n\n");
-const matches8 = generateBracket(8);
-console.log(matches8);
-verifyBracket(matches8);
-verifyBracket(matches4);
+verifyBracket([]);
+/*const tournament = generateTournament("c", [
+    { id: 1, name: "Player 1" },
+    { id: 2, name: "Player 2" },
+    { id: 3, name: "Player 3" },
+    { id: 4, name: "Player 4" },
+    { id: 5, name: "Player 5" },
+    { id: 6, name: "Player 6" },
+    { id: 7, name: "Player 7" },
+    { id: 8, name: "Player 8" },
+], 8);
+console.log(tournament.matches);*/
