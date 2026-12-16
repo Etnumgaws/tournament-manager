@@ -68,6 +68,54 @@ function generateMatches(nextMatch: Match, id: number, matches: Match[]): number
     return id;
 }
 
+
+export function setMatchWinner(winner: Player, match: Match, matches: Match[]): Match[] {
+    const newMatches = structuredClone(matches);
+
+    // Retrieve the match from the cloned array
+    const currentMatch = newMatches.find((m) => m.id === match.id);
+
+    if (currentMatch === undefined) return newMatches;
+
+    // Match must have both players
+    if (currentMatch.player1 === null || currentMatch.player2 === null) {
+        return newMatches;
+    }
+
+    // Winner must be one of the participants
+    if (
+        winner.id !== currentMatch.player1.id && winner.id !== currentMatch.player2.id) {
+        return newMatches;
+    }
+
+    // Match must not already have a winner
+    if (currentMatch.winner !== null) return newMatches;
+
+    // Check whether the next match can be updated
+    if (currentMatch.nextMatchId !== null) {
+        
+        const nextMatch = newMatches.find((m) => m.id === currentMatch.nextMatchId);
+
+        if (nextMatch === undefined) return newMatches;
+
+        // A completed dependent match prevents changing this result
+        if (nextMatch.winner !== null) return newMatches;
+
+        // Propagate the winner
+        if (currentMatch.nextMatchPosition === 1) {
+            nextMatch.player1 = currentMatch.player1.id === winner.id ? currentMatch.player1 : currentMatch.player2;
+        } else {
+            nextMatch.player2 = currentMatch.player1.id === winner.id ? currentMatch.player1 : currentMatch.player2;
+        }
+    }
+
+    // Register the winner
+    currentMatch.winner = currentMatch.player1.id === winner.id ? currentMatch.player1 : currentMatch.player2;
+
+    return newMatches;
+}
+
+
 // Source - https://stackoverflow.com/a/12646864
 // Durstenfeld Shuffle implementation
 // Posted by Laurens Holst, modified by community. See post 'Timeline' for change history
@@ -82,56 +130,60 @@ function shufflePlayers(array: Player[]): Player[] {
 }
 
 
-function verifyBracket(matches: Match[]) {
+function verifyBracket(matches: Match[]): boolean {
 
+    // A bracket cannot be empty
+    if (matches.length === 0) return false;
+
+    const ids = new Set<number>();
+    const occupiedSlots = new Set<string>();
+
+    // First pass: verify IDs are unique
+    for (const match of matches) {
+        if (ids.has(match.id)) return false;
+        ids.add(match.id);
+    }
+
+    // Second pass: verify match relationships
     for (const match of matches) {
 
-        //invariant #2: if nextMatchId is null, nextMatchPosition must also be null
-        if (!((match.nextMatchId === null) === (match.nextMatchPosition === null))) {
-            console.log("bad bracket, invariant 2 not met\n");
-            return;
+        // Invariant 2: nextMatchId and nextMatchPosition must both be null or both be set
+        if ((match.nextMatchId === null) !== (match.nextMatchPosition === null)) {
+            return false;
         }
-        //invariant #1: all matches with a non null nextMatchId have to refer to a valid match (id)
+
         if (match.nextMatchId !== null) {
-            const nextMatch: Match | undefined = matches.find((matchToCheck) => matchToCheck.id === match.nextMatchId);
-            if (nextMatch === undefined)
-            {
-                console.log("bad bracket, invariant 1 not met\n");
-                return;
-            }
-            //invariant #4: nextMatch round must be match round + 1
-            if (nextMatch.round !== match.round + 1) {
-                console.log("bad bracket, invariant 4 not met\n");
-                return;
-            }
 
-            //invariant #5: no slot can have two precedessor matches
-            const predecessorMatches: Match[] = matches.filter((matchToCheck) => 
-                matchToCheck.nextMatchId === match.nextMatchId && matchToCheck.nextMatchPosition === match.nextMatchPosition);
-            if (predecessorMatches.length > 1) {
-                console.log("bad bracket, invariant 5 not met\n");
-                return;
-            }
+            // Invariant 1: nextMatchId must refer to an existing match
+            const nextMatch = matches.find(
+                (matchToCheck) => matchToCheck.id === match.nextMatchId
+            );
+
+            if (nextMatch === undefined) return false;
+
+            // Invariant 4: next match must belong to the following round
+            if (nextMatch.round !== match.round + 1) return false;
+
+            // Invariant 5: each destination slot can have only one predecessor
+            const slot = `${match.nextMatchId}-${match.nextMatchPosition}`;
+
+            if (occupiedSlots.has(slot)) return false;
+            occupiedSlots.add(slot);
         }
 
-        //invariant #6: all non round 1 matches must have 2 predecessors
+        // Invariant 6: every match outside round 1 must have exactly two predecessors
         if (match.round !== 1) {
-            if (matches.filter((matchToCheck) => matchToCheck.nextMatchId === match.id).length !== 2) {
-                console.log("bad bracket, invariant 6 not met\n");
-                return;
-            }
-        }
+            const predecessors = matches.filter(
+                (matchToCheck) => matchToCheck.nextMatchId === match.id
+            );
 
-        //invariant #3: no matches with the same id
-        if(matches.filter((matchToCheck) => match !== matchToCheck).some((matchToCheck) => match.id === matchToCheck.id)) {
-            console.log("bad bracket, invariant 3 not met\n");
-            return;
+            if (predecessors.length !== 2) return false;
         }
     }
 
-
-    console.log("good bracket\n");
+    return true;
 }
+
 
 verifyBracket([]);
 /*const tournament = generateTournament("c", [
