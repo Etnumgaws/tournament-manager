@@ -1,10 +1,9 @@
+import { TournamentForm } from "./components/TournamentForm"
 
 function App() {
 
   return (
-    <>
-      tournament-manager
-    </>
+    <TournamentForm />
   )
 }
 

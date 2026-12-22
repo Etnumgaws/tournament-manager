@@ -6,6 +6,12 @@ type PlayerNum = 4 | 8;
 //populates all matches and creates tournament object
 export function generateTournament(name: string, players: Player[], playerNum: PlayerNum): Tournament {
 
+    const playerIds = new Set(players.map((player) => player.id));
+
+    if (playerIds.size !== players.length) {
+        throw new Error("duplicate player IDs");
+    }
+
     if (players.length !== playerNum) {
         throw new Error("bad player array, length different from player num specified");
     }
@@ -101,6 +107,7 @@ export function setMatchWinner(winner: Player, match: Match, matches: Match[]): 
         // A completed dependent match prevents changing this result
         if (nextMatch.winner !== null) return newMatches;
 
+        if (currentMatch.nextMatchPosition === null) return newMatches;
         // Propagate the winner
         if (currentMatch.nextMatchPosition === 1) {
             nextMatch.player1 = currentMatch.player1.id === winner.id ? currentMatch.player1 : currentMatch.player2;
@@ -185,7 +192,10 @@ function verifyBracket(matches: Match[]): boolean {
 }
 
 
-verifyBracket([]);
+const check4: Match[] = generateBracket(4);
+console.log(verifyBracket(check4));
+const check8: Match[] = generateBracket(8);
+console.log(verifyBracket(check8));
 /*const tournament = generateTournament("c", [
     { id: 1, name: "Player 1" },
     { id: 2, name: "Player 2" },
