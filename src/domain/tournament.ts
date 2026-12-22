@@ -1,10 +1,7 @@
 import { type Match, type Player, type Tournament } from "./types.ts"
 
-
-type PlayerNum = 4 | 8;
-
 //populates all matches and creates tournament object
-export function generateTournament(name: string, players: Player[], playerNum: PlayerNum): Tournament {
+export function generateTournament(name: string, players: Player[], playerNum: number): Tournament {
 
     const playerIds = new Set(players.map((player) => player.id));
 
@@ -28,7 +25,7 @@ export function generateTournament(name: string, players: Player[], playerNum: P
 }
 
 //generates all empty matches
-export function generateBracket(playerNum: PlayerNum): Match[] {
+export function generateBracket(playerNum: number): Match[] {
 
     const matches: Match[] = [];
     let id: number = 0;
