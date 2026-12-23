@@ -1,0 +1,12 @@
+.matchcard {
+    border: 2px solid black;
+    border-radius: 10px;
+    margin: 5px;
+    padding: 5px;
+}
+
+.matchcard div {
+    border: 1px solid grey;
+    margin: 3px;
+    padding: 2px;
+}

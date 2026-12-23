@@ -1,7 +1,8 @@
 import { TournamentForm } from "./components/TournamentForm";
-import { useState } from "react";
-import { type Tournament, type Player } from "./domain/types.ts";
+import { Bracket } from "./components/Bracket.tsx";
 import { generateTournament } from "./domain/tournament.ts";
+import type { Tournament, Player } from "./domain/types.ts";
+import { useState } from "react";
 
 function App() {
 
@@ -25,6 +26,14 @@ function App() {
 
   if (tournament === null) {
     return <TournamentForm onCreateTournament={onCreateTournament} />;
+  }
+  else {
+    return (
+        <div>
+          <h2>{tournament.name}</h2>
+          <Bracket matches={tournament.matches}/>
+        </div>
+      );
   }
 }
 
