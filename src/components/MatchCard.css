@@ -1,4 +1,6 @@
 .matchcard {
+    display: flex;
+    flex-direction: column;
     border: 2px solid black;
     border-radius: 10px;
     margin: 5px;
@@ -9,4 +11,8 @@
     border: 1px solid grey;
     margin: 3px;
     padding: 2px;
+}
+
+.winner {
+    background-color: gold;
 }

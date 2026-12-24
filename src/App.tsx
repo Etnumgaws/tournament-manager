@@ -1,7 +1,7 @@
 import { TournamentForm } from "./components/TournamentForm";
 import { Bracket } from "./components/Bracket.tsx";
-import { generateTournament } from "./domain/tournament.ts";
-import type { Tournament, Player } from "./domain/types.ts";
+import { generateTournament, setMatchWinner } from "./domain/tournament.ts";
+import type { Tournament, Player, Match } from "./domain/types.ts";
 import { useState } from "react";
 
 function App() {
@@ -22,7 +22,13 @@ function App() {
     setTournament(newTournament);
   }
 
-//function onMatchWinner() {}
+  function onMatchWinner(winner: Player, match: Match, matches: Match[]) {
+    const newMatches = setMatchWinner(winner, match, matches);
+    if (tournament !== null) {
+      const newTournament: Tournament = {...tournament, matches: newMatches};
+      setTournament(newTournament);
+    }
+  }
 
   if (tournament === null) {
     return <TournamentForm onCreateTournament={onCreateTournament} />;
@@ -31,7 +37,7 @@ function App() {
     return (
         <div>
           <h2>{tournament.name}</h2>
-          <Bracket matches={tournament.matches}/>
+          <Bracket matches={tournament.matches} onMatchWinner={onMatchWinner}/>
         </div>
       );
   }
