@@ -20,7 +20,7 @@ function PlayerSlot( {player, match, onMatchWin }: PlayerProps ) {
         return (
             <button
              type="button" onClick={() => onMatchWin(player, match)} 
-             className={`player-slot ${winnerCssClass}`} disabled={match.winner !== null}>
+             className={`player-slot ${winnerCssClass}`} disabled={match.winner !== null && match.winner.id !== player.id}>
                 {player.name}
             </button>
         );
